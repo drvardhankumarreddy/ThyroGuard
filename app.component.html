@@ -1,0 +1,400 @@
+
+<div class="min-h-screen bg-slate-50 text-slate-900 pb-12 font-sans">
+  
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-teal-600 p-1.5 rounded-lg text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <h1 class="font-bold text-xl tracking-tight text-slate-800">Thyroid<span class="text-teal-600">Guard</span> AI</h1>
+      </div>
+      <button (click)="reset()" class="text-sm font-semibold text-slate-600 hover:text-teal-600 bg-slate-100 hover:bg-teal-50 px-4 py-2 rounded-full transition-all">
+        + New Assessment
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    
+    <!-- Progress Stepper -->
+    <div class="mb-10 flex items-center justify-center">
+      <div class="flex items-center w-full max-w-3xl relative">
+        <!-- Connecting Lines -->
+        <div class="absolute top-1/2 left-0 w-full h-1 bg-slate-200 -z-10 -translate-y-1/2 rounded"></div>
+        <div [class]="'absolute top-1/2 left-0 h-1 bg-teal-600 -z-0 -translate-y-1/2 rounded transition-all duration-500 ' + (currentStep() === 1 ? 'w-0' : currentStep() === 2 ? 'w-1/2' : 'w-full')"></div>
+
+        <!-- Steps -->
+        <div class="flex justify-between w-full">
+           <!-- Step 1 -->
+           <div class="flex flex-col items-center bg-slate-50 px-2 cursor-pointer" (click)="setStep(1)">
+              <div [class]="'w-10 h-10 rounded-full flex items-center justify-center border-2 font-bold transition-all duration-300 z-10 ' + (currentStep() >= 1 ? 'bg-teal-600 border-teal-600 text-white shadow-md scale-110' : 'bg-white border-slate-300 text-slate-400')">1</div>
+              <span class="text-xs font-bold mt-2 uppercase tracking-wide text-slate-600">Ultrasound</span>
+           </div>
+           
+           <!-- Step 2 -->
+           <div class="flex flex-col items-center bg-slate-50 px-2 cursor-pointer" (click)="canProceedToResults() ? setStep(2) : null">
+              <div [class]="'w-10 h-10 rounded-full flex items-center justify-center border-2 font-bold transition-all duration-300 z-10 ' + (currentStep() >= 2 ? 'bg-teal-600 border-teal-600 text-white shadow-md scale-110' : 'bg-white border-slate-300 text-slate-400')">2</div>
+              <span class="text-xs font-bold mt-2 uppercase tracking-wide text-slate-600">Risk Analysis</span>
+           </div>
+
+           <!-- Step 3 -->
+           <div class="flex flex-col items-center bg-slate-50 px-2 cursor-pointer" (click)="currentStep() >= 2 ? setStep(3) : null">
+              <div [class]="'w-10 h-10 rounded-full flex items-center justify-center border-2 font-bold transition-all duration-300 z-10 ' + (currentStep() >= 3 ? 'bg-teal-600 border-teal-600 text-white shadow-md scale-110' : 'bg-white border-slate-300 text-slate-400')">3</div>
+              <span class="text-xs font-bold mt-2 uppercase tracking-wide text-slate-600">Management</span>
+           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 1: Input Form -->
+    @if (currentStep() === 1) {
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in">
+        <div class="p-6 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">Nodule Characteristics</h2>
+            <p class="text-sm text-slate-500">Select features based on sonographic appearance.</p>
+          </div>
+        </div>
+        
+        <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+          
+          <!-- Size -->
+          <div class="col-span-full bg-slate-50 p-6 rounded-xl border border-slate-200">
+            <label class="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">Maximum Nodule Diameter</label>
+            <div class="flex items-center gap-4">
+              <input 
+                type="number" 
+                [ngModel]="noduleSize()" 
+                (ngModelChange)="noduleSize.set($event)" 
+                class="w-full max-w-[200px] px-4 py-3 rounded-lg border border-slate-300 focus:ring-4 focus:ring-teal-500/20 focus:border-teal-500 transition-all outline-none text-xl font-medium" 
+                placeholder="0"
+              >
+              <span class="text-slate-500 font-medium">millimeters (mm)</span>
+            </div>
+          </div>
+
+          <!-- Composition -->
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Composition</label>
+            <div class="grid grid-cols-1 gap-2">
+              <button (click)="composition.set('cystic')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (composition() === 'cystic' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Cystic / Spongiform</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">0 pts</span>
+              </button>
+              <button (click)="composition.set('mixed')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (composition() === 'mixed' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Mixed Cystic/Solid</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">1 pt</span>
+              </button>
+              <button (click)="composition.set('solid')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (composition() === 'solid' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Solid / Mostly Solid</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">2 pts</span>
+              </button>
+              <button (click)="composition.set('spongiform')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (composition() === 'spongiform' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Spongiform (Specific)</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">0 pts</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Echogenicity -->
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Echogenicity</label>
+            <div class="grid grid-cols-1 gap-2">
+              <button (click)="echogenicity.set('anechoic')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (echogenicity() === 'anechoic' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Anechoic</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">0 pts</span>
+              </button>
+              <button (click)="echogenicity.set('isoechoic')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (echogenicity() === 'isoechoic' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Isoechoic / Hyperechoic</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">1 pt</span>
+              </button>
+              <button (click)="echogenicity.set('hypoechoic')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (echogenicity() === 'hypoechoic' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Hypoechoic</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">2 pts</span>
+              </button>
+              <button (click)="echogenicity.set('very_hypoechoic')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (echogenicity() === 'very_hypoechoic' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Very Hypoechoic</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">3 pts</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Shape -->
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Shape</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button (click)="shape.set('wider')" [class]="'p-4 rounded-lg text-sm border text-center transition-all flex flex-col items-center justify-center gap-2 group ' + (shape() === 'wider' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span class="font-medium">Wider-than-tall</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-2 py-0.5 rounded">0 pts</span>
+              </button>
+              <button (click)="shape.set('taller')" [class]="'p-4 rounded-lg text-sm border text-center transition-all flex flex-col items-center justify-center gap-2 group ' + (shape() === 'taller' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span class="font-medium">Taller-than-wide</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-2 py-0.5 rounded">3 pts</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Margin -->
+          <div class="space-y-3">
+            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Margin</label>
+            <div class="grid grid-cols-1 gap-2">
+              <button (click)="margin.set('smooth')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (margin() === 'smooth' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Smooth / Ill-defined</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">0 pts</span>
+              </button>
+              <button (click)="margin.set('lobulated')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (margin() === 'lobulated' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Lobulated / Irregular</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">2 pts</span>
+              </button>
+              <button (click)="margin.set('ext')" [class]="'p-3 rounded-lg text-sm border text-left transition-all flex items-center justify-between group ' + (margin() === 'ext' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span>Extrathyroidal Extension</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded group-hover:bg-white">3 pts</span>
+              </button>
+            </div>
+          </div>
+
+           <!-- Foci -->
+           <div class="col-span-full space-y-3">
+            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wide">Echogenic Foci</label>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <button (click)="foci.set('none')" [class]="'p-4 rounded-lg text-sm border text-left transition-all flex flex-col justify-between h-24 group ' + (foci() === 'none' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span class="font-medium">None / Comet-tail</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded self-start">0 pts</span>
+              </button>
+              <button (click)="foci.set('macro')" [class]="'p-4 rounded-lg text-sm border text-left transition-all flex flex-col justify-between h-24 group ' + (foci() === 'macro' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span class="font-medium">Macrocalcification</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded self-start">1 pt</span>
+              </button>
+              <button (click)="foci.set('peripheral')" [class]="'p-4 rounded-lg text-sm border text-left transition-all flex flex-col justify-between h-24 group ' + (foci() === 'peripheral' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span class="font-medium">Peripheral (Rim)</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded self-start">2 pts</span>
+              </button>
+              <button (click)="foci.set('punctate')" [class]="'p-4 rounded-lg text-sm border text-left transition-all flex flex-col justify-between h-24 group ' + (foci() === 'punctate' ? 'border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-600 shadow-sm' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50')">
+                <span class="font-medium">Punctate (Microcalcs)</span>
+                <span class="text-xs font-mono opacity-50 bg-slate-200 px-1.5 py-0.5 rounded self-start">3 pts</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 bg-slate-50 border-t border-slate-200 flex justify-end">
+          <button 
+            (click)="canProceedToResults() ? setStep(2) : null" 
+            [disabled]="!canProceedToResults()"
+            class="px-8 py-4 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition-all shadow-lg shadow-teal-600/20 hover:shadow-teal-600/40 flex items-center gap-2 transform hover:-translate-y-0.5">
+            Analyze Risk
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 2: Risk Stratification Results -->
+    @if (currentStep() === 2) {
+      <div class="space-y-8 animate-fade-in">
+        
+        <!-- Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          <!-- TI-RADS Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col relative group hover:shadow-md transition-shadow">
+             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
+            <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+              <h3 class="font-bold text-slate-800 text-lg">ACR TI-RADS™ (2017)</h3>
+              <span class="px-2 py-1 rounded text-xs font-bold bg-slate-200 text-slate-700">Points System</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col items-center justify-center text-center">
+              <div [class]="'w-24 h-24 rounded-full flex flex-col items-center justify-center border-4 mb-4 shadow-sm ' + getTiradsColor(tiradsResult().level)">
+                <span class="text-3xl font-extrabold">{{ tiradsResult().points }}</span>
+                <span class="text-[10px] font-bold uppercase opacity-80">Points</span>
+              </div>
+              <h2 class="text-3xl font-bold text-slate-900 mb-1">{{ tiradsResult().level }}</h2>
+              <p class="text-slate-500 font-medium mb-6">Risk Category</p>
+              
+              <div class="w-full space-y-3">
+                 <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-left">
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Recommendation</span>
+                    <span [class]="'font-bold ' + (tiradsResult().fnaIndicated ? 'text-rose-600' : 'text-slate-700')">{{ tiradsResult().recommendation }}</span>
+                 </div>
+                 <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-left">
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Follow Up</span>
+                    <span class="font-medium text-slate-700">{{ tiradsResult().followUp }}</span>
+                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ATA Card -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col relative group hover:shadow-md transition-shadow">
+             <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-teal-500 to-emerald-500"></div>
+            <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+              <h3 class="font-bold text-slate-800 text-lg">ATA Guidelines (2015)</h3>
+               <span class="px-2 py-1 rounded text-xs font-bold bg-slate-200 text-slate-700">Pattern Based</span>
+            </div>
+            <div class="p-6 flex-1 flex flex-col items-center justify-center text-center">
+              <!-- Risk Label Badge -->
+              <div [class]="'mb-5 px-6 py-3 rounded-full border text-lg font-bold shadow-sm ' + ataResult().color">
+                {{ ataResult().risk }} Risk
+              </div>
+              
+              <p class="text-slate-600 font-medium mb-6 max-w-xs">{{ ataResult().riskLabel }}</p>
+              
+               <div class="w-full space-y-3">
+                 <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-left">
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Recommendation</span>
+                    <span [class]="'font-bold ' + (ataResult().fnaIndicated ? 'text-rose-600' : 'text-slate-700')">
+                      {{ ataResult().fnaIndicated ? 'FNA Recommended' : 'FNA Not Routinely Indicated' }}
+                    </span>
+                 </div>
+                  <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 text-left">
+                    <span class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Size Threshold</span>
+                    <span class="font-medium text-slate-700">Biopsy cutoff for this pattern is <strong>≥ {{ ataResult().fnaThreshold }} mm</strong></span>
+                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Step Action -->
+        <div class="bg-indigo-50 rounded-2xl border border-indigo-100 p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h3 class="font-bold text-xl text-indigo-900 mb-1">Management Plan & Cytology</h3>
+            <p class="text-indigo-700">Enter Fine Needle Aspiration (FNA) results if available to generate next steps.</p>
+          </div>
+          <div class="flex gap-4">
+             <button (click)="setStep(3)" class="px-6 py-3 bg-white border border-indigo-200 hover:bg-indigo-50 text-indigo-800 font-bold rounded-xl transition-colors">
+              Skip / No FNA
+            </button>
+            <button (click)="setStep(3)" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-colors shadow-lg shadow-indigo-600/20">
+              Enter Cytology
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Step 3: Cytology & Management -->
+    @if (currentStep() === 3) {
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-fade-in">
+        
+        <!-- Main Form/Results -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-6 bg-slate-50 border-b border-slate-200">
+              <h2 class="text-lg font-bold text-slate-800">Cytology & Management</h2>
+            </div>
+            
+            <div class="p-8">
+              <label class="block text-sm font-bold text-slate-700 mb-3 uppercase tracking-wide">Bethesda System Classification (TBSRTC)</label>
+              <div class="relative">
+                <select 
+                  [ngModel]="bethesdaCategory()" 
+                  (ngModelChange)="bethesdaCategory.set($event)"
+                  class="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white focus:ring-4 focus:ring-teal-500/20 focus:border-teal-500 transition-shadow appearance-none text-slate-800 font-medium">
+                  <option value="">-- Select Cytology Result --</option>
+                  <option value="I">I - Non-diagnostic / Unsatisfactory</option>
+                  <option value="II">II - Benign</option>
+                  <option value="III">III - Atypia of Undetermined Significance (AUS)</option>
+                  <option value="IV">IV - Follicular Neoplasm / Suspicious for FN</option>
+                  <option value="V">V - Suspicious for Malignancy</option>
+                  <option value="VI">VI - Malignant</option>
+                </select>
+                <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </div>
+
+              @if (bethesdaPlan()) {
+                <div class="mt-8 p-6 bg-blue-50 border border-blue-100 rounded-xl">
+                  <h4 class="font-bold text-blue-900 mb-3 flex items-center gap-2 text-lg">
+                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    Guideline Management Plan
+                  </h4>
+                  <div class="text-blue-900 leading-relaxed whitespace-pre-line font-medium">{{ bethesdaPlan() }}</div>
+                </div>
+              }
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center px-2">
+            <button (click)="setStep(2)" class="text-slate-500 hover:text-slate-800 font-bold text-sm flex items-center gap-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              Back to Risk Assessment
+            </button>
+            <button (click)="reset()" class="text-teal-600 hover:text-teal-800 font-bold text-sm flex items-center gap-1">
+              Start Over
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- AI Assistant Sidebar -->
+        <div class="lg:col-span-1">
+          <div class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-2xl shadow-lg shadow-indigo-200 overflow-hidden h-full text-white flex flex-col">
+            <div class="p-6 border-b border-indigo-500/30 flex items-center justify-between bg-black/10">
+              <h3 class="font-bold text-white flex items-center gap-2 text-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-indigo-200" viewBox="0 0 20 20" fill="currentColor">
+                  <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z" />
+                </svg>
+                AI Clinical Partner
+              </h3>
+            </div>
+            
+            <div class="p-6 flex-1 flex flex-col">
+              <p class="text-sm text-indigo-100 mb-6 leading-relaxed">
+                Generate a comprehensive clinical note including ACR/ATA interpretation, specific risk rationale, and patient communication points using Gemini 2.5.
+              </p>
+              
+              <button 
+                (click)="generateAiReport()" 
+                [disabled]="aiLoading()"
+                class="w-full py-3.5 bg-white hover:bg-indigo-50 disabled:bg-indigo-200/50 disabled:text-indigo-100 text-indigo-700 font-bold rounded-xl shadow-md transition-all flex justify-center items-center gap-2 mb-6">
+                @if (aiLoading()) {
+                  <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Consulting Gemini...
+                } @else {
+                  <span>✨ Generate Full Report</span>
+                }
+              </button>
+
+              @if (aiError()) {
+                <div class="p-4 bg-rose-500/20 text-rose-100 text-sm rounded-xl border border-rose-500/30 mb-4">
+                  {{ aiError() }}
+                </div>
+              }
+
+              @if (aiResponse()) {
+                <div class="flex-1 min-h-[300px] bg-white rounded-xl text-slate-800 p-5 text-sm overflow-y-auto max-h-[500px] prose prose-sm prose-indigo shadow-inner">
+                  <div [innerHTML]="aiResponse()"></div>
+                </div>
+              } @else {
+                <div class="flex-1 flex items-center justify-center text-indigo-200/50 text-sm italic">
+                  Report will appear here...
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+      </div>
+    }
+
+  </main>
+</div>

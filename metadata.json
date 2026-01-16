@@ -1,0 +1,5 @@
+{
+  "name": "Thyroid Guard AI",
+  "description": "Comprehensive Thyroid Nodule Classifier implementing ACR TI-RADS, ATA Guidelines, and Bethesda System management protocols with AI-assisted reporting.",
+  "requestFramePermissions": []
+}
